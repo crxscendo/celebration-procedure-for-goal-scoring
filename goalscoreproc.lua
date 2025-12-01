@@ -96,29 +96,33 @@ function fillcard(stsz,plrz)
 
 	local ovrrr = CalculateDynamicOVR(ovr)
 	script.Parent.Player.Overall.Text = ovrrr
-	script.Parent.Player.Title.Text = string.upper(plrz.DisplayName)
+	script.Parent.Player.Title.Text = string.upper(plrz.DisplayName) -- display scorer's name in capital letters
 	local Character = plrz.Character
 
 	for i,v  in pairs(Viewport.WorldModel:GetChildren()) do
 		if not v:IsA("Animation") then
-			v:Destroy()
+			v:Destroy() -- clean up the viewport world model (except the animation instance)
 		end
 	end
+	
 	local rendered = false
 	local animt = nil
+	
 	Character.Archivable = true
-	local CharacterM = Character:Clone()
+	local CharacterM = Character:Clone()--clone scorer's character to be used for the viewport mode
 	Character.Archivable = false
+	
 	CharacterM.Parent = Viewport:WaitForChild("WorldModel")
+	
 	for _, part in CharacterM:GetDescendants() do
 		if part:IsA("Script") or part:IsA("LocalScript") then
 
-			part:Destroy()
+			part:Destroy()-- remove scripts from clone of scorer to remain abstract
 
 		end
 	end
 
-	Cam.CFrame = CFrame.new(CharacterM.Head.Position + Vector3.new(0,0,0) + CharacterM.Head.CFrame.LookVector * 2.5, CharacterM.Head.Position)
+	Cam.CFrame = CFrame.new(CharacterM.Head.Position + Vector3.new(0,0,0) + CharacterM.Head.CFrame.LookVector * 2.5, CharacterM.Head.Position)-- center camera to face scorer clones head in the viewport (headshot) with slight offset
 
 
 
@@ -187,13 +191,13 @@ focusEvent.OnClientEvent:Connect(function(Character,position,team, timet)
 			
 		end)
 
-		camera.CameraType = Enum.CameraType.Scriptable
+		camera.CameraType = Enum.CameraType.Scriptable -- allow me to manipulate the local player's camera
 
 		local connection
 		local startTime = tick()
 
 		connection = RunService.RenderStepped:Connect(function()
-			if Character and Character.Parent and (tick() - startTime) < timet then
+			if Character and Character.Parent and (tick() - startTime) < timet then -- check if character isn't nil and time has not been surpassed
 				local offset = rootPart.CFrame.LookVector * 7 + Vector3.new(0, 0, 0) -- offset camera in front of scorer
 				camera.CFrame = CFrame.new(rootPart.Position + offset, rootPart.Position)
 			else
@@ -204,7 +208,7 @@ focusEvent.OnClientEvent:Connect(function(Character,position,team, timet)
 			end
 		end)
 
-		task.delay(timet - 2,function()
+		task.delay(timet - 2,function() -- delay for the time taken - 2 seconds
 			local gui2 = script.Parent.ScorerName
 			local Info = TweenInfo.new(1,Enum.EasingStyle.Cubic,Enum.EasingDirection.In,0,false,0)
 			local Goals = {TextTransparency = 1,Position = UDim2.new(-0.34, 0,0.713, 0)}
@@ -230,6 +234,8 @@ focusEvent.OnClientEvent:Connect(function(Character,position,team, timet)
 			local Goals = {Position = UDim2.new(-0.34, 0,0.224, 0)}
 			local tween = game:GetService("TweenService"):Create(card,Info,Goals)
 			tween:Play()
+
+            --^above code tweens the scorer's fifa card and the text displaying scorer's information
 
 			tween.Completed:Wait()
 
@@ -287,6 +293,7 @@ ReplicatedStorage.TeamMaking.End.OnClientEvent:Connect(function(message)
 		script.Parent.Parent.Fade:Fire(0.5,0.5) -- fade in/fade out
 	end)
 end)
+
 
 
 
